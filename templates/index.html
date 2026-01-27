@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Teacher - Academic Assistant</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <!-- ================= Sidebar ================= -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">
+                <i data-lucide="graduation-cap"></i>
+            </div>
+            <div class="sidebar-content">
+                <div class="sidebar-logo-text">AI Teacher</div>
+                <div class="sidebar-subtitle">Academic Assistant</div>
+            </div>
+        </div>
+
+        <div class="sidebar-header">
+            <button class="new-chat-btn" id="newChatBtn">
+                <i data-lucide="plus"></i>
+                <span>New Chat</span>
+            </button>
+            <button class="upload-file-btn" id="uploadFileBtn">
+                <i data-lucide="paperclip"></i>
+                <span>Upload File</span>
+            </button>
+            <input type="file" id="fileInput" hidden accept=".pdf,.doc,.docx,.txt">
+        </div>
+
+        <div class="history-section">
+            <div class="history-title">
+                <i data-lucide="clock"></i>
+                Recent Chats
+            </div>
+            <div id="historyList"></div>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-profile" id="userProfile">
+                <div class="user-avatar">
+                    <i data-lucide="user"></i>
+                </div>
+                <div class="user-info">
+                    <div class="user-name">Arfat Khan</div>
+                    <div class="user-role">student</div>
+                </div>
+                <button class="settings-btn" id="settingsBtn">
+                    <i data-lucide="settings"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= Main Content ================= -->
+    <div class="main-content">
+        <div class="chat-header">
+            <div class="chat-title-section">
+                <div class="chat-icon">
+                    <i data-lucide="book-open"></i>
+                </div>
+                <h1 class="chat-title" id="chatTitle">Lesson Plan: Algebra 1</h1>
+            </div>
+            <div class="chat-actions">
+                <button class="icon-btn" title="Share" id="shareBtn">
+                    <i data-lucide="share-2"></i>
+                </button>
+                <button class="icon-btn" title="More options" id="moreBtn">
+                    <i data-lucide="more-vertical"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-messages" id="chatMessages">
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i data-lucide="message-circle"></i>
+                    </div>
+                    <h2>Welcome to AI Teacher</h2>
+                    <p>Start a conversation to begin learning!</p>
+                    <div class="suggestion-chips">
+                        <button class="chip" data-prompt="Help me create a lesson plan for algebra">
+                            <i data-lucide="book"></i>
+                            Create Lesson Plan
+                        </button>
+                        <button class="chip" data-prompt="Generate a grading rubric for essays">
+                            <i data-lucide="clipboard-check"></i>
+                            Grading Rubric
+                        </button>
+                        <button class="chip" data-prompt="Suggest classroom management techniques">
+                            <i data-lucide="users"></i>
+                            Classroom Tips
+                        </button>
+                        <button class="chip" data-prompt="Create quiz questions for my subject">
+                            <i data-lucide="file-question"></i>
+                            Quiz Generator
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-wrapper">
+                <div class="chat-input-area">
+                    <button class="attach-btn" title="Attach file" id="attachBtn">
+                        <i data-lucide="paperclip"></i>
+                    </button>
+                    <input type="text" id="messageInput"
+                        placeholder="Ask about lesson plans, grading, or upload a syllabus..." autocomplete="off">
+                    <button class="voice-btn" id="voiceBtn" title="Voice input">
+                        <i data-lucide="mic"></i>
+                    </button>
+                    <button id="sendBtn" class="send-btn" title="Send message">
+                        <i data-lucide="send"></i>
+                    </button>
+                </div>
+                <div class="disclaimer">
+                    <i data-lucide="alert-circle"></i>
+                    AI Teacher can make mistakes. Verify important academic information.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= Modals ================= -->
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>
+                    <i data-lucide="settings"></i>
+                    Settings
+                </h2>
+                <button class="close-btn" id="closeSettings">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <i data-lucide="moon"></i>
+                        Dark Mode
+                    </div>
+                    <label class="toggle">
+                        <input type="checkbox" id="darkModeToggle">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <i data-lucide="type"></i>
+                        Font Size
+                    </div>
+                    <select id="fontSizeSelect">
+                        <option value="small">Small</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="large">Large</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="notification" id="notification">
+        <i data-lucide="check-circle"></i>
+        <span id="notificationText"></span>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Processing...</p>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
