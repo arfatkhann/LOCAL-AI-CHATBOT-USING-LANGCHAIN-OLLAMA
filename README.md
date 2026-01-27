@@ -97,7 +97,7 @@ STEP 7: Run the Application
 python app.py
 
 If the project uses Flask, open the browser:
-http://127.0.0.1:5000
+http://xxxxxxxxx
 ----------------------
 MODEL CONFIGURATION
 ----------------------
