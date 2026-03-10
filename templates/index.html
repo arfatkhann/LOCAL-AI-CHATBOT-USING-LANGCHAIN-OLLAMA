@@ -1,191 +1,168 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Teacher - Academic Assistant</title>
+    <title>AI Teacher</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
+<body class="font-medium">
 
-<body>
-    <!-- ================= Sidebar ================= -->
-    <div class="sidebar">
-        <div class="sidebar-logo">
-            <div class="sidebar-logo-icon">
-                <i data-lucide="graduation-cap"></i>
+<!-- ========== SIDEBAR ========== -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="logo">
+            <div class="logo-mark">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
             </div>
-            <div class="sidebar-content">
-                <div class="sidebar-logo-text">AI Teacher</div>
-                <div class="sidebar-subtitle">Academic Assistant</div>
-            </div>
+            <span class="logo-text">AI Teacher</span>
         </div>
+        <button class="btn-icon" id="newChatBtn" title="New chat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+    </div>
 
-        <div class="sidebar-header">
-            <button class="new-chat-btn" id="newChatBtn">
-                <i data-lucide="plus"></i>
-                <span>New Chat</span>
+    <div class="sidebar-scroll">
+        <div class="history-label">Recent chats</div>
+        <div id="historyList" class="history-list"></div>
+    </div>
+
+    <div class="sidebar-footer">
+        <button class="sidebar-action-btn" id="uploadFileBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload Document
+        </button>
+        <div class="sidebar-divider"></div>
+        <div class="user-row">
+            <div class="user-ava">AK</div>
+            <div class="user-meta">
+                <div class="user-name">Arfat Khan</div>
+                <div class="user-tag">CS Student</div>
+            </div>
+            <button class="btn-icon sm" id="settingsBtn" title="Settings">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </button>
-            <button class="upload-file-btn" id="uploadFileBtn">
-                <i data-lucide="paperclip"></i>
-                <span>Upload File</span>
+        </div>
+    </div>
+</aside>
+
+<!-- ========== MAIN ========== -->
+<div class="main">
+
+    <header class="topbar">
+        <button class="btn-icon" id="sidebarToggle">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+        <span class="topbar-title" id="chatTitle">New Chat</span>
+        <div class="topbar-actions">
+            <div class="model-badge">
+                <span class="model-dot"></span>phi3:mini
+            </div>
+            <button class="btn-icon" id="clearChatBtn" title="Clear chat">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
             </button>
-            <input type="file" id="fileInput" hidden accept=".pdf,.doc,.docx,.txt">
+            <button class="btn-icon" id="shareBtn" title="Copy link">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            </button>
         </div>
+    </header>
 
-        <div class="history-section">
-            <div class="history-title">
-                <i data-lucide="clock"></i>
-                Recent Chats
-            </div>
-            <div id="historyList"></div>
-        </div>
+    <div class="messages-wrap" id="chatMessages"></div>
 
-        <div class="sidebar-footer">
-            <div class="user-profile" id="userProfile">
-                <div class="user-avatar">
-                    <i data-lucide="user"></i>
-                </div>
-                <div class="user-info">
-                    <div class="user-name">Arfat Khan</div>
-                    <div class="user-role">student</div>
-                </div>
-                <button class="settings-btn" id="settingsBtn">
-                    <i data-lucide="settings"></i>
-                </button>
-            </div>
-        </div>
-    </div>
+    <button class="scroll-fab" id="scrollBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+    </button>
 
-    <!-- ================= Main Content ================= -->
-    <div class="main-content">
-        <div class="chat-header">
-            <div class="chat-title-section">
-                <div class="chat-icon">
-                    <i data-lucide="book-open"></i>
-                </div>
-                <h1 class="chat-title" id="chatTitle">Lesson Plan: Algebra 1</h1>
-            </div>
-            <div class="chat-actions">
-                <button class="icon-btn" title="Share" id="shareBtn">
-                    <i data-lucide="share-2"></i>
-                </button>
-                <button class="icon-btn" title="More options" id="moreBtn">
-                    <i data-lucide="more-vertical"></i>
-                </button>
-            </div>
-        </div>
-
-        <div class="chat-container">
-            <div class="chat-messages" id="chatMessages">
-                <div class="empty-state">
-                    <div class="empty-icon">
-                        <i data-lucide="message-circle"></i>
-                    </div>
-                    <h2>Welcome to AI Teacher</h2>
-                    <p>Start a conversation to begin learning!</p>
-                    <div class="suggestion-chips">
-                        <button class="chip" data-prompt="Help me create a lesson plan for algebra">
-                            <i data-lucide="book"></i>
-                            Create Lesson Plan
-                        </button>
-                        <button class="chip" data-prompt="Generate a grading rubric for essays">
-                            <i data-lucide="clipboard-check"></i>
-                            Grading Rubric
-                        </button>
-                        <button class="chip" data-prompt="Suggest classroom management techniques">
-                            <i data-lucide="users"></i>
-                            Classroom Tips
-                        </button>
-                        <button class="chip" data-prompt="Create quiz questions for my subject">
-                            <i data-lucide="file-question"></i>
-                            Quiz Generator
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <div class="chat-input-wrapper">
-                <div class="chat-input-area">
-                    <button class="attach-btn" title="Attach file" id="attachBtn">
-                        <i data-lucide="paperclip"></i>
+    <div class="input-wrap">
+        <div class="input-shell" id="inputShell">
+            <textarea id="messageInput" placeholder="Ask anything about Computer Science…" rows="1" maxlength="4000"></textarea>
+            <div class="input-toolbar">
+                <div class="toolbar-left">
+                    <button class="btn-icon sm" id="attachBtn" title="Attach file">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
                     </button>
-                    <input type="text" id="messageInput"
-                        placeholder="Ask about lesson plans, grading, or upload a syllabus..." autocomplete="off">
-                    <button class="voice-btn" id="voiceBtn" title="Voice input">
-                        <i data-lucide="mic"></i>
-                    </button>
-                    <button id="sendBtn" class="send-btn" title="Send message">
-                        <i data-lucide="send"></i>
+                    <button class="btn-icon sm" id="voiceBtn" title="Voice input">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
                     </button>
                 </div>
-                <div class="disclaimer">
-                    <i data-lucide="alert-circle"></i>
-                    AI Teacher can make mistakes. Verify important academic information.
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= Modals ================= -->
-
-    <!-- Settings Modal -->
-    <div class="modal" id="settingsModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>
-                    <i data-lucide="settings"></i>
-                    Settings
-                </h2>
-                <button class="close-btn" id="closeSettings">
-                    <i data-lucide="x"></i>
+                <span class="char-count" id="charCount"></span>
+                <button class="send-btn" id="sendBtn" disabled>
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
                 </button>
             </div>
-            <div class="modal-body">
-                <div class="setting-item">
-                    <div class="setting-label">
-                        <i data-lucide="moon"></i>
-                        Dark Mode
-                    </div>
-                    <label class="toggle">
-                        <input type="checkbox" id="darkModeToggle">
-                        <span class="slider"></span>
-                    </label>
+        </div>
+        <p class="footer-note">AI Teacher can make mistakes. Verify important information.</p>
+    </div>
+</div>
+
+<!-- ========== SETTINGS MODAL ========== -->
+<div class="modal-bg" id="settingsModal">
+    <div class="modal-card">
+        <div class="modal-head">
+            <span class="modal-title">Settings</span>
+            <button class="btn-icon sm" id="closeSettings">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="setting-group-label">Appearance</div>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-name">Dark Mode</div>
+                    <div class="setting-hint">Use dark color scheme</div>
                 </div>
-                <div class="setting-item">
-                    <div class="setting-label">
-                        <i data-lucide="type"></i>
-                        Font Size
-                    </div>
-                    <select id="fontSizeSelect">
-                        <option value="small">Small</option>
-                        <option value="medium" selected>Medium</option>
-                        <option value="large">Large</option>
-                    </select>
+                <label class="toggle">
+                    <input type="checkbox" id="darkModeToggle">
+                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                </label>
+            </div>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-name">Font Size</div>
+                    <div class="setting-hint">Adjust text size</div>
                 </div>
+                <select id="fontSizeSelect" class="select">
+                    <option value="small">Small</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="large">Large</option>
+                </select>
+            </div>
+            <div class="setting-group-label" style="margin-top:20px">Chat</div>
+            <div class="setting-item">
+                <div class="setting-info">
+                    <div class="setting-name">Show Timestamps</div>
+                    <div class="setting-hint">Time on each message</div>
+                </div>
+                <label class="toggle">
+                    <input type="checkbox" id="timestampToggle" checked>
+                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                </label>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- Notification Toast -->
-    <div class="notification" id="notification">
-        <i data-lucide="check-circle"></i>
-        <span id="notificationText"></span>
+<!-- ========== CONFIRM MODAL ========== -->
+<div class="modal-bg" id="confirmModal">
+    <div class="modal-card" style="max-width:360px">
+        <div class="modal-head">
+            <span class="modal-title">Clear this chat?</span>
+        </div>
+        <div class="modal-body">
+            <p class="confirm-msg">All messages will be permanently deleted.</p>
+            <div class="confirm-btns">
+                <button class="btn-outline" id="confirmCancel">Cancel</button>
+                <button class="btn-danger" id="confirmClear">Clear</button>
+            </div>
+        </div>
     </div>
+</div>
 
-    <!-- Loading Overlay -->
-    <div class="loading-overlay" id="loadingOverlay">
-        <div class="spinner"></div>
-        <p>Processing...</p>
-    </div>
+<input type="file" id="fileInput" hidden accept=".pdf,.doc,.docx,.txt">
+<div class="toast" id="toast"><span id="toastText"></span></div>
 
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
-    <script>
-        // Initialize Lucide icons
-        lucide.createIcons();
-    </script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
-
 </html>
