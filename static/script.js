@@ -780,3 +780,4 @@ newChatBtn.addEventListener('click', createNewChat);
 // ============================================
 createNewChat();
 messageInput.focus();
+

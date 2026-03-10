@@ -5,13 +5,13 @@ The project runs completely offline after setup.
 No API keys are required.
 ----------------------
 TECH STACK USED
-----------------------
+---------------------
 - Python
 - LangChain
 - Ollama
 - phi3:mini (LLM)
 - Flask (for running the app)
----------------------
+--------------------
 SYSTEM REQUIREMENTS
 ----------------------
 OS:
